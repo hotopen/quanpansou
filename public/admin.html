@@ -1,0 +1,340 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <title>管理后台 · 全盘搜索</title>
+  <link rel="icon" href="/assets/icons/logo.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/assets/css/main.css">
+  <link rel="stylesheet" href="/assets/css/admin.css">
+</head>
+<body class="adm-body">
+
+  <!-- 未登录 -->
+  <section class="adm-login" id="loginView" hidden>
+    <form class="adm-login-card" id="loginForm" autocomplete="on">
+      <div class="adm-logo adm-login-logo">Q</div>
+      <h1>管理后台</h1>
+      <p class="adm-login-sub">登录后查看转存报表、任务与回收操作</p>
+
+      <label class="adm-field">
+        <span>账号</span>
+        <input id="loginUser" name="username" autocomplete="username" value="admin" required>
+      </label>
+      <label class="adm-field">
+        <span>密码</span>
+        <input id="loginPass" name="password" type="password" autocomplete="current-password" required>
+      </label>
+
+      <button type="submit" class="adm-btn adm-btn--primary adm-login-btn" id="loginBtn">登录</button>
+      <p class="adm-login-err" id="loginErr" role="alert"></p>
+      <p class="adm-login-note">
+        首次登录密码为 <code>admin123</code>，登录后必须先改成自己的密码
+      </p>
+    </form>
+  </section>
+
+  <!-- 强制改密 -->
+  <section class="adm-login" id="passView" hidden>
+    <form class="adm-login-card" id="passForm" autocomplete="off">
+      <div class="adm-logo adm-login-logo">Q</div>
+      <h1>修改密码</h1>
+      <p class="adm-login-sub" id="passSub">还在使用初始密码，请先设置自己的密码</p>
+
+      <label class="adm-field">
+        <span>当前密码</span>
+        <input id="passOld" type="password" autocomplete="current-password" required>
+      </label>
+      <label class="adm-field">
+        <span>新密码</span>
+        <input id="passNext" type="password" autocomplete="new-password" minlength="8" required>
+      </label>
+      <label class="adm-field">
+        <span>确认新密码</span>
+        <input id="passNext2" type="password" autocomplete="new-password" minlength="8" required>
+      </label>
+
+      <button type="submit" class="adm-btn adm-btn--primary adm-login-btn" id="passBtn">保存并进入</button>
+      <p class="adm-login-err" id="passErr" role="alert"></p>
+      <p class="adm-login-note">至少 8 位，不能是纯数字。改完其它设备上的会话会失效。</p>
+    </form>
+  </section>
+
+  <!-- 已登录 -->
+  <div id="appView" hidden>
+    <header class="adm-top">
+      <div class="adm-top-in">
+        <div class="adm-logo">Q</div>
+        <h1 class="adm-title">管理后台 <small id="subtitle">P6</small></h1>
+        <div class="adm-spacer"></div>
+        <div class="adm-seg" id="rangeSeg">
+          <button type="button" data-days="7" aria-pressed="true">7 天</button>
+          <button type="button" data-days="14" aria-pressed="false">14 天</button>
+          <button type="button" data-days="30" aria-pressed="false">30 天</button>
+        </div>
+        <button type="button" class="adm-btn" id="refreshBtn">刷新</button>
+        <button type="button" class="adm-btn" id="pauseBtn">暂停转存</button>
+        <a class="adm-btn" href="/">返回前台</a>
+        <button type="button" class="adm-btn" id="changePassBtn">改密码</button>
+        <button type="button" class="adm-btn" id="logoutBtn">退出</button>
+      </div>
+    </header>
+
+    <main class="adm-main">
+      <section class="adm-kpis" id="kpis" aria-label="核心指标"></section>
+
+      <section class="adm-grid2">
+        <div class="adm-card">
+          <div class="adm-card-h">
+            <h2>转存量与成功率</h2>
+            <span class="hint" id="rangeHint"></span>
+          </div>
+          <div class="adm-chart" id="transferChart"></div>
+        </div>
+
+        <div class="adm-card">
+          <div class="adm-card-h">
+            <h2>容量曲线</h2>
+            <span class="hint" id="capHint"></span>
+          </div>
+          <div class="adm-chart" id="capacityChart"></div>
+          <div class="adm-capbar" id="capBar"><i style="width:0"></i></div>
+          <div class="adm-fact" style="border:0;padding-top:4px">
+            <span class="k">当前水位</span>
+            <span class="v" id="capNow">—</span>
+          </div>
+        </div>
+      </section>
+
+      <section class="adm-card">
+        <div class="adm-card-h">
+          <h2>任务列表</h2>
+          <div class="adm-spacer"></div>
+          <div class="adm-seg" id="stateSeg">
+            <button type="button" data-state="" aria-pressed="true">全部</button>
+            <button type="button" data-state="succeeded" aria-pressed="false">成功</button>
+            <button type="button" data-state="failed" aria-pressed="false">失败</button>
+            <button type="button" data-state="running" aria-pressed="false">执行中</button>
+            <button type="button" data-state="pending" aria-pressed="false">排队</button>
+            <button type="button" data-state="deleted" aria-pressed="false">已回收</button>
+          </div>
+        </div>
+        <div class="adm-table-wrap">
+          <table class="adm-table">
+            <thead>
+              <tr>
+                <th>#</th>
+                <th>资源</th>
+                <th>状态</th>
+                <th>阶段</th>
+                <th>尝试</th>
+                <th>体积</th>
+                <th>分享</th>
+                <th>时间</th>
+                <th>操作</th>
+              </tr>
+            </thead>
+            <tbody id="taskBody"></tbody>
+          </table>
+        </div>
+        <div class="adm-pager">
+          <span id="pageInfo">—</span>
+          <button type="button" class="adm-btn" id="prevBtn">上一页</button>
+          <button type="button" class="adm-btn" id="nextBtn">下一页</button>
+        </div>
+      </section>
+
+      <section class="adm-grid2">
+        <div class="adm-card">
+          <div class="adm-card-h"><h2>运行状态</h2></div>
+          <div class="adm-facts" id="facts"></div>
+        </div>
+
+        <div class="adm-card">
+          <div class="adm-card-h"><h2>运维操作</h2></div>
+          <div class="adm-actions">
+            <button type="button" class="adm-btn" id="syncBtn">重探账号</button>
+            <button type="button" class="adm-btn" id="cleanupBtn">回收 dry-run</button>
+          </div>
+          <div class="adm-facts" style="margin-top:12px" id="cleanupOut"></div>
+        </div>
+      </section>
+
+      <!-- 搜索源 PanSou：状态 / 调用参数 / 试搜 / 缓存 -->
+      <section class="adm-card" id="pansouCard">
+        <div class="adm-card-h">
+          <h2>搜索源 PanSou</h2>
+          <span class="hint" id="pansouHint"></span>
+          <div class="adm-spacer"></div>
+          <button type="button" class="adm-btn" id="pansouProbeBtn">重新探活</button>
+        </div>
+        <div class="adm-facts" id="pansouStatus"></div>
+
+        <h3 class="adm-sub-h" style="margin-top:18px">搜索源<i class="adm-src" id="psSourcesSrc"></i></h3>
+        <p class="adm-pane-hint">
+          多个源会并发查询，结果按「分享 ID」合并去重；单个源失败不影响整体，全部失败才报错。
+          地址可以是本机，也可以是部署在别的机器上的 PanSou（含公网地址）。
+          「停用」让它暂时不参与搜索但保留配置，改完名称/地址点「保存源列表」。
+        </p>
+        <div class="adm-table-wrap">
+          <table class="adm-table adm-table--src">
+            <thead>
+              <tr>
+                <th style="width:130px">名称</th>
+                <th>地址</th>
+                <th style="width:150px">状态</th>
+                <th style="width:160px">操作</th>
+              </tr>
+            </thead>
+            <tbody id="psSourceBody"></tbody>
+          </table>
+        </div>
+        <div class="adm-actions" style="margin-top:10px">
+          <button type="button" class="adm-btn adm-btn--primary" id="psSourcesSaveBtn">保存源列表</button>
+          <button type="button" class="adm-btn" id="psSourcesAddBtn">添加一行</button>
+          <button type="button" class="adm-btn" id="psSourcesResetBtn">恢复默认</button>
+        </div>
+
+        <h3 class="adm-sub-h" style="margin-top:20px">调用参数</h3>
+        <p class="adm-pane-hint">
+          频道 / 插件留空表示用 PanSou 自带默认。多个源共用这套参数。改完立即生效，不用重启，重启也不丢。
+        </p>
+        <div class="adm-pane-grid adm-ps-grid">
+          <label class="adm-field">
+            <span>频道（逗号分隔）<i class="adm-src" id="psChannelsSrc"></i></span>
+            <input id="psChannels" spellcheck="false" placeholder="留空=PanSou 默认">
+          </label>
+          <label class="adm-field">
+            <span>插件（逗号分隔）<i class="adm-src" id="psPluginsSrc"></i></span>
+            <input id="psPlugins" spellcheck="false" placeholder="留空=PanSou 默认">
+          </label>
+          <label class="adm-field">
+            <span>请求超时（毫秒）<i class="adm-src" id="psTimeoutSrc"></i></span>
+            <input id="psTimeout" type="number" min="1000" max="30000" placeholder="8000">
+          </label>
+          <label class="adm-field">
+            <span>失败重试次数<i class="adm-src" id="psRetriesSrc"></i></span>
+            <input id="psRetries" type="number" min="0" max="5" placeholder="1">
+          </label>
+        </div>
+        <div class="adm-actions" style="margin-top:12px">
+          <button type="button" class="adm-btn adm-btn--primary" id="psSaveBtn">保存参数</button>
+          <button type="button" class="adm-btn" id="psResetBtn">恢复默认</button>
+        </div>
+
+        <h3 class="adm-sub-h" style="margin-top:20px">试搜</h3>
+        <p class="adm-pane-hint">
+          直接回源，不走缓存、不写入资源库。上游条数与清洗后条数一起给出，用来判断命中率和广告占比。
+        </p>
+        <div class="adm-inline">
+          <input id="psTestKw" spellcheck="false" placeholder="输入关键词，例如 三体">
+          <button type="button" class="adm-btn adm-btn--primary" id="psTestBtn">试搜</button>
+        </div>
+        <div class="adm-facts" style="margin-top:12px" id="psTestOut"></div>
+
+        <h3 class="adm-sub-h" style="margin-top:20px">开放网盘类型</h3>
+        <p class="adm-pane-hint">
+          只把勾选的类型下发给前台。没开放的类型照样落库（以后开放时历史结果也能直接出现），
+          点一下即生效，不用清缓存。
+        </p>
+        <div class="adm-chips" id="psTypes"></div>
+        <div class="adm-actions" style="margin-top:10px">
+          <button type="button" class="adm-btn" id="psTypesResetBtn">只保留夸克</button>
+        </div>
+
+        <h3 class="adm-sub-h" style="margin-top:20px">搜索缓存</h3>
+        <div class="adm-facts" id="psCache"></div>
+        <div class="adm-actions" style="margin-top:12px">
+          <button type="button" class="adm-btn" id="psClearExpiredBtn">清理过期</button>
+          <button type="button" class="adm-btn adm-btn--danger" id="psClearAllBtn">清空全部</button>
+        </div>
+      </section>
+
+      <!-- 夸克账号接入：两套通道 -->
+      <section class="adm-card" id="quarkCard">
+        <div class="adm-card-h">
+          <h2>夸克账号接入</h2>
+          <div class="adm-spacer"></div>
+          <div class="adm-seg" id="quarkSeg">
+            <button type="button" data-tab="skill" aria-pressed="true">授权码（Skill）</button>
+            <button type="button" data-tab="web" aria-pressed="false">Cookie（网页）</button>
+          </div>
+        </div>
+
+        <div class="adm-quark-status" id="quarkStatus"></div>
+
+        <!-- 通道 A：授权码 -->
+        <div id="paneSkill" class="adm-pane">
+          <div class="adm-guide">
+            <h3 class="adm-sub-h">授权码要在「夸克网盘 App」里手动获取</h3>
+            <p class="adm-pane-hint">
+              这个码不能从浏览器网页上拿到，只能在夸克网盘 App 的「登录授权管理」里取。
+              按下面步骤操作：
+            </p>
+            <ol class="adm-steps" id="authSteps">
+              <li>在手机上打开「夸克网盘 App」。</li>
+              <li>进入「我的 → 登录授权管理 → 其他AI助手授权」。</li>
+              <li>找到本机对应的授权记录，按提示完成授权。</li>
+              <li>复制页面上给出的授权码（形如 <code>CAC-xxxxxxxx…</code>）。</li>
+              <li>粘贴到下方输入框，点「提交授权码」。</li>
+            </ol>
+            <p class="adm-pane-hint adm-guide-warn" id="authGuideNote">
+              授权码 <strong>10 分钟内有效</strong>，过期需回 App 重新获取；提交成功后授权长期保持。
+            </p>
+          </div>
+          <label class="adm-field" style="margin-top:12px">
+            <span>授权码（App 里复制的那一串）</span>
+            <textarea id="authToken" rows="3" spellcheck="false"
+              placeholder="粘贴授权码，例如 CAC-xxxxxxxx…"></textarea>
+          </label>
+          <div class="adm-actions">
+            <button type="button" class="adm-btn adm-btn--primary" id="authSubmitBtn">提交授权码</button>
+            <button type="button" class="adm-btn" id="authRevokeBtn">解除授权</button>
+          </div>
+          <div class="adm-facts" style="margin-top:12px" id="authOut"></div>
+        </div>
+
+        <!-- 通道 B：Cookie -->
+        <div id="paneWeb" class="adm-pane" hidden>
+          <div class="adm-pane-grid">
+            <div>
+              <h3 class="adm-sub-h">方式一：扫码登录</h3>
+              <p class="adm-pane-hint">用夸克 App 扫码，成功后自动写入 Cookie。</p>
+              <div class="adm-qr-box">
+                <img id="qrImg" alt="夸克登录二维码" hidden>
+                <div class="adm-qr-ph" id="qrPlaceholder">点下方按钮生成二维码</div>
+              </div>
+              <div class="adm-actions">
+                <button type="button" class="adm-btn adm-btn--primary" id="qrStartBtn">扫码登录</button>
+                <button type="button" class="adm-btn" id="qrCancelBtn" hidden>取消</button>
+              </div>
+              <div class="adm-facts" style="margin-top:10px" id="qrOut"></div>
+            </div>
+
+            <div>
+              <h3 class="adm-sub-h">方式二：粘贴 Cookie</h3>
+              <p class="adm-pane-hint">
+                浏览器登录 <code>pan.quark.cn</code> 后，从开发者工具复制
+                <code>__pus</code> 和 <code>__puus</code>，整段粘贴即可。
+              </p>
+              <label class="adm-field">
+                <span>Cookie</span>
+                <textarea id="cookieInput" rows="5" spellcheck="false"
+                  placeholder="__pus=xxx; __puus=yyy"></textarea>
+              </label>
+              <div class="adm-actions">
+                <button type="button" class="adm-btn adm-btn--primary" id="cookieSubmitBtn">保存 Cookie</button>
+              </div>
+              <div class="adm-facts" style="margin-top:10px" id="cookieOut"></div>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <div class="adm-toast" id="toast" role="status" aria-live="polite"></div>
+  <script type="module" src="/js/admin.js"></script>
+</body>
+</html>

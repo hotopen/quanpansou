@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>全盘搜索 - 找网盘资源，全盘搜索帮你搞定！</title>
+  <meta name="keywords" content="网盘搜索,网盘资源,百度网盘,阿里云盘,夸克网盘">
+  <meta name="description" content="聚合多平台网盘资源，一键搜索百度网盘、阿里云盘、夸克网盘、UC网盘、115网盘、123网盘等。">
+  <link rel="stylesheet" href="./assets/css/main.css">
+  <link rel="stylesheet" href="./assets/css/orbit.css">
+</head>
+<body class="page-home">
+
+<main class="home">
+
+  <header class="topbar" id="topbar">
+    <div class="brand" id="brand">
+      <div class="brand-logo">
+        <a href="./" id="homeLink" aria-label="返回首页"><img src="./assets/icons/logo.svg" alt="全盘搜索"></a>
+      </div>
+      <h1 class="brand-slogan">找网盘资源，<span class="brand-slogan-strong">全盘搜索</span>帮你搞定</h1>
+      <div class="brand-subtitle">
+        <div class="brand-subtitle-item"><i class="icon icon-yes"></i>主流网盘全覆盖</div>
+        <div class="brand-subtitle-item"><i class="icon icon-yes"></i>链接有效性检测</div>
+        <div class="brand-subtitle-item"><i class="icon icon-yes"></i>真免费无广告</div>
+      </div>
+    </div>
+
+    <div class="search">
+      <form class="search-form" id="searchForm" autocomplete="off">
+        <input type="text" name="q" id="searchInput" class="search-input" placeholder="输入影片名称" maxlength="100" autocomplete="off" enterkeyhint="search">
+        <button type="button" class="search-clear" id="searchClear" aria-label="清除" hidden><i class="icon icon-no"></i></button>
+        <button type="submit" class="search-btn" aria-label="搜索">
+          <i class="icon icon-search"></i>
+          <div class="loader" hidden></div>
+        </button>
+        <div class="suggest-box" id="suggestBox" hidden></div>
+      </form>
+    </div>
+  </header>
+
+  <div class="orbit" id="orbit">
+    <div class="orbit-wrap">
+      <div class="pulse-ring"></div>
+      <div class="pulse-ring" style="animation-delay:6s"></div>
+      <div class="pulse-ring" style="animation-delay:8s"></div>
+
+      <div class="orbit-center"><span class="fb"><img src="./assets/icons/logo.svg" alt="logo"></span></div>
+
+      <div class="orbit-ring orbit-ring-1" id="ring1"></div>
+      <div class="orbit-ring orbit-ring-2" id="ring2"></div>
+
+      <div class="data-particle" style="top:20%;left:30%;background:#3b82f6;--dx:40px;--dy:-60px;--dur:3s"></div>
+      <div class="data-particle" style="top:60%;right:20%;background:#10b981;--dx:-50px;--dy:30px;--dur:4s;animation-delay:1s"></div>
+      <div class="data-particle" style="bottom:25%;left:25%;background:#a78bfa;--dx:60px;--dy:40px;--dur:3.5s;animation-delay:2s"></div>
+      <div class="data-particle" style="top:35%;right:30%;background:#f59e0b;--dx:-30px;--dy:-50px;--dur:4.5s;animation-delay:.5s"></div>
+      <div class="data-particle" style="top:50%;left:50%;background:#60a5fa;--dx:20px;--dy:70px;--dur:5s;animation-delay:1.5s"></div>
+    </div>
+  </div>
+
+  <div class="search-loading" id="searchLoading" hidden>
+    <div class="loading">
+      <div class="loading-box" id="loadingBox"></div>
+    </div>
+    <div class="loading-text">全盘搜索中...</div>
+  </div>
+
+  <div class="result-main" id="resultMain" hidden>
+    <div class="result-meta" id="resultMeta"></div>
+    <nav class="tabbar" id="tabbar"></nav>
+    <div class="tabpanel" id="tabpanel"></div>
+  </div>
+
+</main>
+
+<footer class="footbar">© 2026 全盘搜索. All Rights Reserved.</footer>
+
+<div class="toast" id="toast"></div>
+
+<div class="transfer-modal" id="transferModal" hidden>
+  <div class="transfer-modal-box" role="dialog" aria-modal="true" aria-labelledby="transferTitle">
+    <div class="transfer-header">
+      <div class="transfer-title" id="transferTitle">资源详情</div>
+      <button class="transfer-close" id="transferClose" aria-label="关闭">×</button>
+    </div>
+    <div class="transfer-body" id="transferBody"></div>
+  </div>
+</div>
+
+<!-- UI 图标 sprite -->
+<svg xmlns="http://www.w3.org/2000/svg" style="display:none" aria-hidden="true">
+  <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="2"/><path d="M16.5 16.5L21 21" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
+  <symbol id="i-clear" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
+  <symbol id="i-yes" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-no" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M8.5 8.5l7 7M15.5 8.5l-7 7" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></symbol>
+  <symbol id="i-question" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M9.6 9.4a2.5 2.5 0 1 1 3.6 2.3c-.8.5-1.2 1-1.2 2" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><circle cx="12" cy="17" r="1.1" fill="currentColor"/></symbol>
+  <symbol id="i-copy" viewBox="0 0 24 24"><rect x="9" y="9" width="11" height="11" rx="2" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M7 15H5a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1h9a1 1 0 0 1 1 1v2" fill="none" stroke="currentColor" stroke-width="1.8"/></symbol>
+  <symbol id="i-qr" viewBox="0 0 24 24"><path d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4z" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M14 14h3v3h-3zM18 18h2v2h-2zM14 19h2v2h-2zM19 14h1v2h-1z" fill="currentColor"/></symbol>
+  <symbol id="i-open" viewBox="0 0 24 24"><path d="M14 4h6v6M20 4l-8.5 8.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><path d="M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></symbol>
+  <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M12 7v5.2l3.4 2" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></symbol>
+  <symbol id="i-warn" viewBox="0 0 24 24"><path d="M12 4l9 16H3z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M12 9.5v4.2" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><circle cx="12" cy="17" r="1.1" fill="currentColor"/></symbol>
+</svg>
+
+<script type="module" src="./js/app.js"></script>
+</body>
+</html>

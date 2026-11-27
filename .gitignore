@@ -1,0 +1,22 @@
+# 依赖
+node_modules/
+
+# 数据与密钥（绝不提交）
+data/
+secrets/
+*.db
+*.db-wal
+*.db-shm
+*.cookie
+.env
+
+# 运行产物
+.qwen/
+logs/
+*.log
+# 夸克 CLI 未传 --task-dir 时的默认落盘目录
+browse/
+
+# 系统
+.DS_Store
+Thumbs.db
